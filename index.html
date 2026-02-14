@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanjai Rajasri Memories</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    height:100vh;
+    color:white;
+    overflow:hidden;
+}
+
+/* DARK MODE */
+.light{
+    background:linear-gradient(135deg,#f5f7fa,#c3cfe2);
+    color:black;
+}
+
+button{
+    padding:8px 14px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* LOGIN */
+
+.login{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.login-box{
+    width:360px;
+    padding:40px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(12px);
+    text-align:center;
+    animation:fade 1s ease;
+}
+
+.login-box input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:none;
+    border-radius:6px;
+}
+
+.login-box button{
+    width:100%;
+    background:#00c6ff;
+    color:white;
+}
+
+#error{color:#ff4d4d;}
+
+@keyframes fade{
+    from{opacity:0;transform:scale(0.9);}
+    to{opacity:1;transform:scale(1);}
+}
+
+/* DASHBOARD */
+
+.dashboard{
+    display:none;
+    padding:20px;
+    height:100vh;
+    overflow:auto;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.folders{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:20px;
+}
+
+.folder{
+    padding:20px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(10px);
+    transition:0.3s;
+    cursor:pointer;
+}
+
+.folder:hover{
+    transform:scale(1.05);
+    background:rgba(255,255,255,0.2);
+}
+
+/* FOLDER PAGE */
+
+.folder-page{
+    display:none;
+    padding:20px;
+    height:100vh;
+    overflow:auto;
+}
+
+.memory-card{
+    background:rgba(255,255,255,0.15);
+    padding:15px;
+    border-radius:10px;
+    margin:10px 0;
+}
+
+.memory-card img{
+    max-width:100%;
+    margin-top:10px;
+    border-radius:8px;
+}
+
+input[type="file"]{
+    margin-top:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginPage">
+    <div class="login-box">
+        <h2>🔐 Sanjai Memories</h2>
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p id="error"></p>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+
+    <div class="header">
+        <h2>📁 Sanjai Rajasri Memories</h2>
+        <div>
+            <button onclick="toggleMode()">🌙/☀</button>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="folders">
+        <div class="folder" onclick="openFolder('college')">
+            <h3>🎓 College Days</h3>
+            <p>"Where dreams started."</p>
+        </div>
+
+        <div class="folder" onclick="openFolder('family')">
+            <h3>👨‍👩‍👧 Family</h3>
+            <p>"Home is forever."</p>
+        </div>
+
+        <div class="folder" onclick="openFolder('projects')">
+            <h3>💻 Projects</h3>
+            <p>"Built with passion."</p>
+        </div>
+
+        <div class="folder" onclick="openFolder('special')">
+            <h3>🎉 Special Days</h3>
+            <p>"Moments that shine."</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- FOLDER PAGE -->
+<div class="folder-page" id="folderPage">
+    <button onclick="back()">⬅ Back</button>
+    <h2 id="folderTitle"></h2>
+
+    <br>
+    <input type="text" id="title" placeholder="Memory Title">
+    <input type="date" id="date">
+    <textarea id="desc" placeholder="Description" style="width:100%;padding:8px;margin-top:8px;border-radius:6px;"></textarea>
+    <input type="file" id="photo">
+    <button onclick="saveMemory()">Save Memory</button>
+
+    <div id="memoryContainer"></div>
+</div>
+
+<script>
+
+let currentFolder="";
+
+if(localStorage.getItem("login")){
+    showDashboard();
+}
+
+function login(){
+    let e=email.value;
+    let p=password.value;
+    if(e==="sanjai@gmail.com" && p==="1234"){
+        localStorage.setItem("login",true);
+        showDashboard();
+    }else{
+        error.innerText="Invalid Login!";
+    }
+}
+
+function logout(){
+    localStorage.clear();
+    location.reload();
+}
+
+function showDashboard(){
+    loginPage.style.display="none";
+    dashboard.style.display="block";
+}
+
+function toggleMode(){
+    document.body.classList.toggle("light");
+}
+
+function openFolder(name){
+    currentFolder=name;
+    dashboard.style.display="none";
+    folderPage.style.display="block";
+    folderTitle.innerText=name.toUpperCase();
+    loadMemories();
+}
+
+function back(){
+    folderPage.style.display="none";
+    dashboard.style.display="block";
+}
+
+function saveMemory(){
+    let t=title.value;
+    let d=date.value;
+    let ds=desc.value;
+    let file=photo.files[0];
+
+    let reader=new FileReader();
+    reader.onload=function(){
+        let imgData=reader.result;
+
+        let memories=JSON.parse(localStorage.getItem(currentFolder))||[];
+        memories.push({t,d,ds,img:imgData});
+        localStorage.setItem(currentFolder,JSON.stringify(memories));
+        loadMemories();
+    }
+
+    if(file){
+        reader.readAsDataURL(file);
+    }else{
+        let memories=JSON.parse(localStorage.getItem(currentFolder))||[];
+        memories.push({t,d,ds,img:null});
+        localStorage.setItem(currentFolder,JSON.stringify(memories));
+        loadMemories();
+    }
+
+    title.value="";
+    date.value="";
+    desc.value="";
+    photo.value="";
+}
+
+function loadMemories(){
+    memoryContainer.innerHTML="";
+    let memories=JSON.parse(localStorage.getItem(currentFolder))||[];
+
+    memories.forEach((m,i)=>{
+        let div=document.createElement("div");
+        div.className="memory-card";
+        div.innerHTML=`
+            <h3>${m.t}</h3>
+            <small>${m.d}</small>
+            <p>${m.ds}</p>
+            ${m.img? `<img src="${m.img}">` : ""}
+            <br><button onclick="deleteMemory(${i})">Delete</button>
+        `;
+        memoryContainer.appendChild(div);
+    });
+}
+
+function deleteMemory(index){
+    let memories=JSON.parse(localStorage.getItem(currentFolder))||[];
+    memories.splice(index,1);
+    localStorage.setItem(currentFolder,JSON.stringify(memories));
+    loadMemories();
+}
+
+</script>
+
+</body>
+</html>
